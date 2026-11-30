@@ -24,7 +24,9 @@ Desenvolver uma solução que permita organizar as informações do estúdio por
 
 ## Tecnologias
 
-Java, Javelin (um framework web) e Maven.
+- **Java (JDK 17+):** Linguagem utilizada no desenvolvimento do backend.
+- **Javalin:** Microframework web leve responsável pelo servidor HTTP.
+- **Apache Maven:** Gerenciador de dependências e automação de build do projeto.
 
 ## Integrantes
 
