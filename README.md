@@ -24,7 +24,7 @@ Desenvolver uma solução que permita organizar as informações do estúdio por
 
 ## Tecnologias
 
-*Em definição.*
+Java, Javelin (um framework web) e Maven.
 
 ## Integrantes
 

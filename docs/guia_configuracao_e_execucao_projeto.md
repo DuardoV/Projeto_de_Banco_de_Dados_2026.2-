@@ -7,17 +7,17 @@ Este guia reúne todas as etapas necessárias para configurar o ambiente, criar 
 Antes de começar, verifique se as seguintes ferramentas estão instaladas na máquina:
 
 * **Java JDK 17 ou superior** (verifique no terminal com `javac -version`).
-* **PostgreSQL 15 ou superior** (com o **pgAdmin 4** incluso na instalação).
+* **PostgreSQL 15 ou superior** (com o **pgAdmin 4** incluso na instalação; Verifique com `sql --version`).
 * **Apache Maven** (opcional se você for executar diretamente pelo VS Code com o pacote de extensões para Java).
 * **VS Code** com a extensão `Extension Pack for Java` instalada.
 * **Git** (para clonar o repositório e controlar versões).
 
 ## 2. Obter o código do projeto
 
-1. Clone o repositório ou abra a pasta raiz `estudio-musical-bd` no terminal.
-2. Evite manter o projeto dentro de pastas sincronizadas em tempo real (como o OneDrive), pois a sincronização pode travar arquivos dentro da pasta `target/` durante a compilação do Maven. Se possível, use uma pasta local curta, como `C:\projetos\estudio-musical-bd`.
+1. Clone o repositório.
+2. Evite manter o projeto dentro de pastas sincronizadas em tempo real (como o OneDrive), pois a sincronização pode travar arquivos dentro da pasta `target/` durante a compilação do Maven. Se possível, use uma pasta local curta, como `C:\projetos\Projeto_de_Banco_de_Dados_2026.2-`.
 3. Confirme que os arquivos principais estão nos locais corretos:
-   * `pom.xml` e `.env.example` na raiz do projeto;
+   * `pom.xml` na raiz do projeto;
    * `Main.java` em `src/main/java/br/unb/estudio/Main.java`;
    * arquivos da interface (`index.html`, `artistas.html`, `equipamentos.html`, `agendamentos.html`, `css/` e `js/`) em `src/main/resources/public/`;
    * scripts SQL em `database/`.
@@ -43,6 +43,12 @@ estudio_musical
 
 5. Salve a criação do banco.
 
+> **No Linux (alternativa via terminal `psql`):**
+>
+> ```bash
+> psql -h localhost -U postgres -c "CREATE DATABASE estudio_musical;"
+> ```
+
 ### 3.3 Executar os scripts SQL na ordem correta
 
 1. No painel esquerdo do pgAdmin, clique sobre o banco `estudio_musical`.
@@ -62,6 +68,14 @@ estudio_musical
 > psql -U SEU_USUARIO -d estudio_musical -f database/03_seed.sql
 > ```
 
+> **No Linux (via terminal `psql` com `-h localhost` para autenticação por senha):** na pasta raiz do projeto, execute:
+>
+> ```bash
+> psql -h localhost -U postgres -d estudio_musical -f database/01_schema.sql
+> psql -h localhost -U postgres -d estudio_musical -f database/02_views_procs_triggers.sql
+> psql -h localhost -U postgres -d estudio_musical -f database/03_seed.sql
+> ```
+
 ### 3.4 Validar a criação do banco
 
 Ainda na ferramenta de consulta do banco `estudio_musical`, execute o comando abaixo para confirmar que a view e as tabelas principais estão corretas:
@@ -77,6 +91,8 @@ UNION ALL SELECT 'PAGAMENTO', COUNT(*) FROM PAGAMENTO;
 ```
 
 Verifique se a view retorna as colunas esperadas (incluindo `valor_total`) e se as tabelas principais possuem 10 ou mais registros.
+
+> **No Linux (via terminal `psql`):** abra uma sessão interativa com `psql -h localhost -U postgres -d estudio_musical` e cole os comandos SQL acima.
 
 ## 4. Configurar as credenciais sem expor senhas no código
 
@@ -106,6 +122,14 @@ $env:DB_USER="SEU_USUARIO"
 $env:DB_PASS="SUA_SENHA"
 ```
 
+No Linux (Bash/Zsh), antes de iniciar a aplicação, defina as variáveis apenas para a sessão atual:
+
+```bash
+export DB_URL="jdbc:postgresql://localhost:5432/estudio_musical"
+export DB_USER="SEU_USUARIO"
+export DB_PASS="SUA_SENHA"
+```
+
 ### Opção C: usar autenticação nativa via `pgpass.conf`
 
 Se preferir não escrever a senha no `.env` nem no terminal:
@@ -130,6 +154,19 @@ winget install Apache.Maven
 
 2. Feche e reabra o VS Code para carregar a nova variável `PATH`.
 3. Caso prefira instalar manualmente, extraia o arquivo binário do Maven em uma pasta local (como `C:\tools\apache-maven-3.9.9`) e adicione a subpasta `bin` à variável de ambiente `Path` do sistema.
+
+Se o comando `mvn -version` não for reconhecido no Linux:
+
+```bash
+#Ubuntu / Debian
+sudo apt update && sudo apt install -y maven
+
+#Fedora
+sudo dnf install -y maven
+
+#Arch Linux
+sudo pacman -S maven
+```
 
 > Se não quiser instalar o Maven no sistema, basta abrir a pasta raiz do projeto no VS Code com o `Extension Pack for Java` instalado; a extensão baixa as dependências do `pom.xml` automaticamente.
 
