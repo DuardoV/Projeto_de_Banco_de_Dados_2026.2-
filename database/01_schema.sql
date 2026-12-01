@@ -88,7 +88,8 @@ CREATE TABLE PAGAMENTO (
   data DATE NOT NULL,
   valor DECIMAL(10, 2) NOT NULL CHECK (valor > 0),
   metodo VARCHAR(20) NOT NULL,
-  CONSTRAINT fk_agendamento_pagamento FOREIGN KEY (id_agendamento) REFERENCES AGENDAMENTO(id_agendamento)
+  CONSTRAINT fk_agendamento_pagamento FOREIGN KEY (id_agendamento)
+    REFERENCES AGENDAMENTO(id_agendamento) ON DELETE CASCADE
 );
 
 CREATE TABLE SESSAO (
@@ -99,7 +100,8 @@ CREATE TABLE SESSAO (
   data_hora TIMESTAMP NOT NULL,
   tipo VARCHAR(50) NOT NULL,
   status VARCHAR(50) NOT NULL,
-  CONSTRAINT fk_agendamento_sessao FOREIGN KEY (id_agendamento) REFERENCES AGENDAMENTO(id_agendamento),
+  CONSTRAINT fk_agendamento_sessao FOREIGN KEY (id_agendamento)
+    REFERENCES AGENDAMENTO(id_agendamento) ON DELETE CASCADE,
   CONSTRAINT fk_sala_sessao FOREIGN KEY (id_sala) REFERENCES SALA(id_sala),
   CONSTRAINT fk_slot_sessao FOREIGN KEY (id_slot) REFERENCES HORARIO_SLOT(id_slot)
 );
