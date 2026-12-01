@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -51,6 +52,17 @@
                 <h5 class="mb-0">Agenda Consolidada</h5>
                 <a href="/agendamentos.html" class="btn btn-primary btn-sm">+ Novo Agendamento</a>
             </div>
+
+            <!-- Pesquisa por nome do artista -->
+            <div class="mb-3">
+                <input
+                    type="text"
+                    id="filtro-agenda"
+                    class="form-control"
+                    placeholder="Pesquisar artista pelo nome..."
+                >
+            </div>
+
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
@@ -74,15 +86,20 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="/js/api.js"></script>
     <script>
-        async function carregarAgenda() {
-            try {
-                const sessoes = await apiRequest("/api/sessoes/agenda");
-                document.getElementById("kpi-total").textContent = sessoes.length;
-                document.getElementById("kpi-agendadas").textContent = sessoes.filter(s => s.status === "Agendada").length;
-                document.getElementById("kpi-concluidas").textContent = sessoes.filter(s => s.status === "Concluída").length;
+        let sessoesAgenda = [];
 
-                const badgeCor = st => st === "Concluída" ? "success" : (st === "Cancelada" ? "secondary" : "warning text-dark");
-                document.getElementById("tabela-agenda").innerHTML = sessoes.map(s => `
+        function renderizarAgenda(filtro = "") {
+            const nomeFiltro = filtro.toLowerCase();
+
+            const sessoesFiltradas = sessoesAgenda.filter(s =>
+                (s.artista || "").toLowerCase().includes(nomeFiltro)
+            );
+
+            const badgeCor = st => st === "Concluída"
+                ? "success"
+                : (st === "Cancelada" ? "secondary" : "warning text-dark");
+
+            document.getElementById("tabela-agenda").innerHTML = sessoesFiltradas.map(s => `
                 <tr>
                     <td>${s.idSessao}</td>
                     <td>${formatarDataHora(s.dataHora)}</td>
@@ -94,10 +111,29 @@
                     <td><span class="badge bg-${badgeCor(s.status)}">${s.status}</span></td>
                 </tr>
             `).join("");
+        }
+
+        async function carregarAgenda() {
+            try {
+                sessoesAgenda = await apiRequest("/api/sessoes/agenda");
+
+                document.getElementById("kpi-total").textContent = sessoesAgenda.length;
+                document.getElementById("kpi-agendadas").textContent =
+                    sessoesAgenda.filter(s => s.status === "Agendada").length;
+                document.getElementById("kpi-concluidas").textContent =
+                    sessoesAgenda.filter(s => s.status === "Concluída").length;
+
+                renderizarAgenda();
+
             } catch (err) {
                 mostrarAlerta(err.message, "danger");
             }
         }
+
+        document.getElementById("filtro-agenda").addEventListener("input", function () {
+            renderizarAgenda(this.value);
+        });
+
         carregarAgenda();
     </script>
 </body>
