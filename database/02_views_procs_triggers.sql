@@ -11,6 +11,7 @@ SELECT
   sa.id_sala,
   hs.hora_inicio,
   hs.hora_fim,
+  a.valor_total,
   COALESCE(STRING_AGG(pe.nome, ', ' ORDER BY pe.nome), 'Sem engenheiro') AS engenheiros
 FROM SESSAO s
 JOIN AGENDAMENTO a ON a.id_agendamento = s.id_agendamento
@@ -23,7 +24,7 @@ LEFT JOIN SESSAO_ENGENHEIRO se ON se.id_sessao = s.id_sessao
 LEFT JOIN PESSOA pe ON pe.id_pessoa = se.id_engenheiro
 GROUP BY
   s.id_sessao, s.id_agendamento, s.data_hora, s.tipo, s.status,
-  p.nome, e.nome, sa.id_sala, hs.hora_inicio, hs.hora_fim;
+  p.nome, e.nome, sa.id_sala, hs.hora_inicio, hs.hora_fim, a.valor_total;
 
 -- PROCEDURE: Cadastro transacional de Artista (PESSOA + ARTISTA + foto binária)
 CREATE OR REPLACE PROCEDURE sp_cadastrar_artista(
@@ -67,6 +68,8 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+DROP TRIGGER IF EXISTS trg_validar_conflito_sessao ON SESSAO;
 
 CREATE TRIGGER trg_validar_conflito_sessao
 BEFORE INSERT OR UPDATE ON SESSAO
