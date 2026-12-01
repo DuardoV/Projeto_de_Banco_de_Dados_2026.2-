@@ -65,7 +65,7 @@ function editarArtista(id) {
 function resetarForm() {
     document.getElementById("form-artista").reset();
     document.getElementById("artista-id").value = "";
-    document.getElementById("form-titulo").innerHTML = "Cadastrar Artista (usa <code>sp_cadastrar_artista</code> + <code>BYTEA</code>)";
+    document.getElementById("form-titulo").innerHTML = "Cadastrar Artista";
     document.getElementById("btn-cancelar").classList.add("d-none");
 }
 

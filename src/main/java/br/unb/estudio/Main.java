@@ -54,7 +54,7 @@ public class Main {
         app.delete("/api/equipamentos/{id}", equipamentoCtrl::excluir);
         app.get("/api/estudios", equipamentoCtrl::listarEstudios);
 
-        // Agendamentos (multi-tabela) e pagamentos
+        // Agendamentos  e pagamentos
         app.get("/api/agendamentos", agendamentoCtrl::listar);
         app.post("/api/agendamentos/completo", agendamentoCtrl::criarCompleto);
         app.put("/api/agendamentos/{id}", agendamentoCtrl::atualizar);
